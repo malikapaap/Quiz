@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Кыргыз Тарых Викторина</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+background:#f0f0f0;
+}
+
+h1{
+color:#222;
+}
+
+button{
+padding:12px;
+margin:8px;
+font-size:16px;
+cursor:pointer;
+border-radius:6px;
+}
+
+.menu{
+margin-top:30px;
+}
+
+#game{
+display:none;
+}
+
+#duel{
+display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🇰🇬 Викторина по истории Кыргызстана</h1>
+
+<div class="menu">
+
+<button onclick="startQuiz()">🎮 Викторина</button>
+
+<button onclick="startDuel()">⚔️ Дуэль</button>
+
+<button onclick="showRating()">🏆 Рейтинг</button>
+
+</div>
+
+<div id="game">
+
+<h2 id="player"></h2>
+
+<p id="question"></p>
+
+<div id="answers"></div>
+
+<p id="result"></p>
+
+<p>Очки: <span id="score">0</span></p>
+
+</div>
+
+<div id="rating"></div>
+
+<script>
+
+let score=0
+let current=0
+let playerTurn=1
+let duelScores=[0,0]
+
+const questions=[
+
+{q:"В каком году Кыргызстан стал независимым?",a:["1990","1991","1993","1995"],c:1},
+
+{q:"Как называется кыргызский эпос?",a:["Манас","Алпамыш","Кобланды","Одиссей"],c:0},
+
+{q:"Кто была правительницей юга Кыргызстана?",a:["Курманжан Датка","Айчурек","Зере","Томирис"],c:0},
+
+{q:"Столица Кыргызстана?",a:["Ош","Бишкек","Нарын","Талас"],c:1},
+
+{q:"Кто герой эпоса Манас?",a:["Манас","Алпамыш","Ер Тостик","Кобланды"],c:0},
+
+{q:"Какая валюта в Кыргызстане?",a:["Тенге","Сом","Рубль","Лари"],c:1},
+
+{q:"Самое большое озеро Кыргызстана?",a:["Сон-Куль","Чатыр-Куль","Иссык-Куль","Сары-Челек"],c:2},
+
+{q:"Когда был Кыргызский каганат?",a:["VI век","IX век","XII век","XV век"],c:1}
+
+]
+
+function startQuiz(){
+
+score=0
+current=0
+
+document.querySelector(".menu").style.display="none"
+document.getElementById("game").style.display="block"
+
+showQuestion()
+
+}
+
+function startDuel(){
+
+score=0
+current=0
+duelScores=[0,0]
+playerTurn=1
+
+document.querySelector(".menu").style.display="none"
+document.getElementById("game").style.display="block"
+
+document.getElementById("player").innerText="Игрок 1"
+
+showQuestion()
+
+}
+
+function showQuestion(){
+
+let q=questions[current]
+
+document.getElementById("question").innerText=q.q
+
+let html=""
+
+for(let i=0;i<q.a.length;i++){
+
+html+=`<button onclick="answer(${i})">${q.a[i]}</button><br>`
+
+}
+
+document.getElementById("answers").innerHTML=html
+
+}
+
+function answer(i){
+
+let q=questions[current]
+
+if(i==q.c){
+
+document.getElementById("result").innerText="✅ Правильно"
+
+score++
+
+if(playerTurn==1) duelScores[0]++
+if(playerTurn==2) duelScores[1]++
+
+}else{
+
+document.getElementById("result").innerText="❌ Неправильно"
+
+}
+
+document.getElementById("score").innerText=score
+
+current++
+
+if(current<questions.length){
+
+setTimeout(showQuestion,1000)
+
+}else{
+
+finishGame()
+
+}
+
+}
+
+function finishGame(){
+
+if(playerTurn==1){
+
+playerTurn=2
+current=0
+document.getElementById("player").innerText="Игрок 2"
+setTimeout(showQuestion,2000)
+
+}else{
+
+document.getElementById("question").innerText="Игра окончена"
+
+document.getElementById("answers").innerHTML=""
+
+let winner="Ничья"
+
+if(duelScores[0]>duelScores[1]) winner="Игрок 1 победил"
+if(duelScores[1]>duelScores[0]) winner="Игрок 2 победил"
+
+document.getElementById("result").innerText=
+
+"Игрок1: "+duelScores[0]+" | Игрок2: "+duelScores[1]+" → "+winner
+
+saveScore()
+
+}
+
+}
+
+function saveScore(){
+
+let scores=JSON.parse(localStorage.getItem("scores"))||[]
+
+scores.push(score)
+
+localStorage.setItem("scores",JSON.stringify(scores))
+
+}
+
+function showRating(){
+
+let scores=JSON.parse(localStorage.getItem("scores"))||[]
+
+scores.sort((a,b)=>b-a)
+
+let html="<h2>🏆 Рейтинг</h2>"
+
+for(let i=0;i<scores.length && i<10;i++){
+
+html+=`<p>${i+1}. ${scores[i]} очков</p>`
+
+}
+
+document.getElementById("rating").innerHTML=html
+
+}
+
+</script>
+
+</body>
+
+</html>
